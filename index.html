@@ -4,7 +4,7 @@
 <head>
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <title>Quản Lý Buồng Phòng &amp; Lễ Tân</title>
+      <title>Mekong Silt Ecolodge - Room Management</title>
       <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
       <link rel="stylesheet"
             href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0" />
@@ -29,7 +29,7 @@
                   right: 16px;
                   bottom: 16px;
                   z-index: 1040;
-                  width: min(320px, calc(100vw - 32px));
+                  width: min(330px, calc(100vw - 32px));
             }
 
             .legend-body {
@@ -43,6 +43,22 @@
                   align-items: center;
                   justify-content: center;
             }
+
+            .bg-teal {
+                  background-color: #0d9488 !important;
+            }
+
+            .border-teal {
+                  border-color: #0d9488 !important;
+            }
+
+            .bg-purple {
+                  background-color: #7c3aed !important;
+            }
+
+            .border-purple {
+                  border-color: #7c3aed !important;
+            }
       </style>
 </head>
 
@@ -51,7 +67,8 @@
       <!-- Thanh điều hướng -->
       <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top shadow-sm">
             <div class="container-fluid px-3 px-lg-4">
-                  <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-primary" href="#">
+                  <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-primary" href="#"
+                        onclick="switchWorkspaceView('rooms'); return false;">
                         <span class="material-symbols-rounded fs-3">hotel</span>
                         <span>Mekong Silt Ecolodge - Room Management</span>
                   </a>
@@ -64,6 +81,23 @@
                                     <div class="fw-bold small text-dark" id="navUserName">-</div>
                                     <div class="text-muted" style="font-size: 0.75rem;" id="navUserRegency">-</div>
                               </div>
+                        </div>
+
+                        <!-- Chuyển workspace Phòng / Trang Admin (chỉ hiện cho Admin) -->
+                        <div class="btn-group flex-nowrap rounded-3 d-none" id="adminWorkspaceGroup" role="group"
+                              aria-label="Không gian làm việc">
+                              <button type="button"
+                                    class="btn btn-dark btn-sm rounded-start-3 d-inline-flex align-items-center gap-1 text-nowrap"
+                                    id="btnWsRooms" onclick="switchWorkspaceView('rooms')">
+                                    <span class="material-symbols-rounded fs-6">meeting_room</span>
+                                    <span>Bảng phòng</span>
+                              </button>
+                              <button type="button"
+                                    class="btn btn-outline-dark btn-sm rounded-end-3 d-inline-flex align-items-center gap-1 text-nowrap"
+                                    id="btnWsAdmin" onclick="switchWorkspaceView('admin')">
+                                    <span class="material-symbols-rounded fs-6">admin_panel_settings</span>
+                                    <span>Trang Admin</span>
+                              </button>
                         </div>
 
                         <!-- Chuyển vai trò Lễ tân / Buồng phòng (chỉ hiện cho Admin) -->
@@ -111,14 +145,12 @@
 
                         <form onsubmit="handleLogin(event)">
                               <div class="mb-3">
-                                    <label for="loginIdInput" class="form-label small fw-semibold">Tài khoản
-                                    </label>
+                                    <label for="loginIdInput" class="form-label small fw-semibold">Tài khoản</label>
                                     <input type="text" class="form-control rounded-3" id="loginIdInput"
                                           placeholder="Nhập tài khoản" required autocomplete="username" />
                               </div>
                               <div class="mb-4">
-                                    <label for="loginPwdInput" class="form-label small fw-semibold">Mật khẩu
-                                    </label>
+                                    <label for="loginPwdInput" class="form-label small fw-semibold">Mật khẩu</label>
                                     <input type="password" class="form-control rounded-3" id="loginPwdInput"
                                           placeholder="Nhập mật khẩu" required autocomplete="current-password" />
                               </div>
@@ -144,121 +176,286 @@
                   <button type="button" class="btn-close" onclick="hideLoginBanner()" aria-label="Đóng"></button>
             </div>
 
-            <!-- Thông tin vai trò & bộ lọc -->
-            <div class="card border-0 shadow-sm rounded-4 mb-3">
-                  <div class="card-body p-3">
-                        <div
-                              class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
-                              <div>
-                                    <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2 fw-semibold"
-                                          id="roleBadge">
-                                          Chế độ: Lễ tân
-                                    </span>
-                                    <small class="text-muted ms-2" id="syncStatus">Đang đồng bộ dữ liệu...</small>
-                              </div>
+            <!-- KHU VỰC 1: BẢNG ĐIỀU HÀNH PHÒNG -->
+            <div id="roomsWorkspaceSection">
+                  <!-- Thông tin vai trò & bộ lọc -->
+                  <div class="card border-0 shadow-sm rounded-4 mb-3">
+                        <div class="card-body p-3">
+                              <div
+                                    class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+                                    <div>
+                                          <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2 fw-semibold"
+                                                id="roleBadge">
+                                                Chế độ: Lễ tân
+                                          </span>
+                                          <small class="text-muted ms-2" id="syncStatus">Đang đồng bộ dữ liệu...</small>
+                                    </div>
 
-                              <!-- Nút chuyển đổi Grid Card / List -->
-                              <div class="btn-group align-self-start align-self-md-auto" role="group"
-                                    aria-label="Chế độ hiển thị">
-                                    <button type="button"
-                                          class="btn btn-dark btn-sm rounded-start-3 d-flex align-items-center gap-1"
-                                          id="btnViewGrid" onclick="setViewMode('grid')">
-                                          <span class="material-symbols-rounded fs-6">grid_view</span>
-                                          <span>Grid Card</span>
-                                    </button>
-                                    <button type="button"
-                                          class="btn btn-outline-dark btn-sm rounded-end-3 d-flex align-items-center gap-1"
-                                          id="btnViewList" onclick="setViewMode('list')">
-                                          <span class="material-symbols-rounded fs-6">view_list</span>
-                                          <span>List</span>
-                                    </button>
-                              </div>
-                        </div>
-
-                        <!-- Bộ lọc hạng phòng Double / Triple / Family + Tầng + Trạng thái -->
-                        <div class="row g-2 align-items-center">
-                              <div class="col-12 col-lg-auto">
-                                    <div class="btn-group flex-wrap w-100" role="group" aria-label="Lọc hạng phòng">
+                                    <!-- Nút chuyển đổi Grid Card / List -->
+                                    <div class="btn-group align-self-start align-self-md-auto" role="group"
+                                          aria-label="Chế độ hiển thị">
                                           <button type="button"
-                                                class="btn btn-primary btn-sm rounded-3 me-1 mb-1 room-type-filter active"
-                                                data-type="ALL" onclick="setRoomTypeFilter('ALL')">
-                                                Tất cả hạng
+                                                class="btn btn-dark btn-sm rounded-start-3 d-flex align-items-center gap-1"
+                                                id="btnViewGrid" onclick="setViewMode('grid')">
+                                                <span class="material-symbols-rounded fs-6">grid_view</span>
+                                                <span>Grid Card</span>
                                           </button>
                                           <button type="button"
-                                                class="btn btn-outline-primary btn-sm rounded-3 me-1 mb-1 room-type-filter"
-                                                data-type="Double" onclick="setRoomTypeFilter('Double')">
-                                                <span class="material-symbols-rounded fs-6">king_bed</span> Double
-                                          </button>
-                                          <button type="button"
-                                                class="btn btn-outline-primary btn-sm rounded-3 me-1 mb-1 room-type-filter"
-                                                data-type="Triple" onclick="setRoomTypeFilter('Triple')">
-                                                <span class="material-symbols-rounded fs-6">bed</span> Triple
-                                          </button>
-                                          <button type="button"
-                                                class="btn btn-outline-primary btn-sm rounded-3 mb-1 room-type-filter"
-                                                data-type="Family" onclick="setRoomTypeFilter('Family')">
-                                                <span class="material-symbols-rounded fs-6">family_restroom</span>
-                                                Family
+                                                class="btn btn-outline-dark btn-sm rounded-end-3 d-flex align-items-center gap-1"
+                                                id="btnViewList" onclick="setViewMode('list')">
+                                                <span class="material-symbols-rounded fs-6">view_list</span>
+                                                <span>List</span>
                                           </button>
                                     </div>
                               </div>
 
-                              <div class="col-6 col-sm-4 col-lg-2">
-                                    <select class="form-select form-select-sm rounded-3" id="floorFilter"
-                                          onchange="renderRooms()">
-                                          <option value="ALL">Tất cả các tầng</option>
-                                          <option value="1">Tầng 1</option>
-                                          <option value="2">Tầng 2</option>
-                                          <option value="3">Tầng 3</option>
-                                    </select>
-                              </div>
+                              <!-- Bộ lọc hạng phòng Double / Triple / Family + Tầng + Trạng thái -->
+                              <div class="row g-2 align-items-center">
+                                    <div class="col-12 col-lg-auto">
+                                          <div class="btn-group flex-wrap w-100" role="group"
+                                                aria-label="Lọc hạng phòng">
+                                                <button type="button"
+                                                      class="btn btn-primary btn-sm rounded-3 me-1 mb-1 room-type-filter active"
+                                                      data-type="ALL" onclick="setRoomTypeFilter('ALL')">
+                                                      Tất cả hạng
+                                                </button>
+                                                <button type="button"
+                                                      class="btn btn-outline-primary btn-sm rounded-3 me-1 mb-1 room-type-filter"
+                                                      data-type="Double" onclick="setRoomTypeFilter('Double')">
+                                                      <span class="material-symbols-rounded fs-6">king_bed</span> Double
+                                                </button>
+                                                <button type="button"
+                                                      class="btn btn-outline-primary btn-sm rounded-3 me-1 mb-1 room-type-filter"
+                                                      data-type="Triple" onclick="setRoomTypeFilter('Triple')">
+                                                      <span class="material-symbols-rounded fs-6">bed</span> Triple
+                                                </button>
+                                                <button type="button"
+                                                      class="btn btn-outline-primary btn-sm rounded-3 mb-1 room-type-filter"
+                                                      data-type="Family" onclick="setRoomTypeFilter('Family')">
+                                                      <span class="material-symbols-rounded fs-6">family_restroom</span>
+                                                      Family
+                                                </button>
+                                          </div>
+                                    </div>
 
-                              <div class="col-6 col-sm-4 col-lg-2">
-                                    <select class="form-select form-select-sm rounded-3" id="statusFilter"
-                                          onchange="renderRooms()">
-                                          <option value="ALL">Mọi trạng thái</option>
-                                          <option value="VC">VC · Trống - Sạch</option>
-                                          <option value="VD">VD · Trống - Bẩn</option>
-                                          <option value="CI">CI · Đang dọn dẹp</option>
-                                          <option value="OC">OC · Có khách - Sạch</option>
-                                          <option value="OD">OD · Có khách - Bẩn</option>
-                                          <option value="DND">DND · Không làm phiền</option>
-                                          <option value="OOO">OOO · Bảo trì / Hỏng</option>
-                                    </select>
-                              </div>
+                                    <div class="col-6 col-sm-4 col-lg-2">
+                                          <select class="form-select form-select-sm rounded-3" id="floorFilter"
+                                                onchange="renderRooms()">
+                                                <option value="ALL">Tất cả các tầng</option>
+                                                <option value="1">Tầng 1</option>
+                                                <option value="2">Tầng 2</option>
+                                                <option value="3">Tầng 3</option>
+                                          </select>
+                                    </div>
 
-                              <div class="col-12 col-sm-4 col-lg-3">
-                                    <div class="input-group input-group-sm">
-                                          <span class="input-group-text bg-white rounded-start-3">
-                                                <span class="material-symbols-rounded fs-6">search</span>
-                                          </span>
-                                          <input type="text" class="form-control rounded-end-3" id="searchInput"
-                                                placeholder="Tìm số phòng, ghi chú..." oninput="renderRooms()" />
+                                    <div class="col-6 col-sm-4 col-lg-2">
+                                          <select class="form-select form-select-sm rounded-3" id="statusFilter"
+                                                onchange="renderRooms()">
+                                                <option value="ALL">Mọi trạng thái</option>
+                                                <option value="VC">VC · Trống - Sạch</option>
+                                                <option value="VCI">VCI · Đã dọn - chờ kiểm tra</option>
+                                                <option value="VD">VD · Trống - Bẩn</option>
+                                                <option value="CI">CI · Đang dọn dẹp</option>
+                                                <option value="HOLD">HOLD · Giữ phòng</option>
+                                                <option value="OC">OC · Có khách - Sạch</option>
+                                                <option value="OD">OD · Có khách - Bẩn</option>
+                                                <option value="DND">DND · Không làm phiền</option>
+                                                <option value="OOO">OOO · Bảo trì / Hỏng</option>
+                                          </select>
+                                    </div>
+
+                                    <div class="col-12 col-sm-4 col-lg-3">
+                                          <div class="input-group input-group-sm">
+                                                <span class="input-group-text bg-white rounded-start-3">
+                                                      <span class="material-symbols-rounded fs-6">search</span>
+                                                </span>
+                                                <input type="text" class="form-control rounded-end-3" id="searchInput"
+                                                      placeholder="Tìm số phòng, ghi chú..." oninput="renderRooms()" />
+                                          </div>
                                     </div>
                               </div>
                         </div>
                   </div>
+
+                  <!-- Khu vực hiển thị Grid Card -->
+                  <div id="gridContainer" class="row g-3"></div>
+
+                  <!-- Khu vực hiển thị List -->
+                  <div id="listContainer" class="card border-0 shadow-sm rounded-4 d-none">
+                        <div class="table-responsive">
+                              <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                          <tr>
+                                                <th>Phòng</th>
+                                                <th>Hạng phòng</th>
+                                                <th>Trạng thái</th>
+                                                <th>Ghi chú</th>
+                                                <th>Cập nhật</th>
+                                                <th class="text-end">Thao tác</th>
+                                          </tr>
+                                    </thead>
+                                    <tbody id="listTableBody"></tbody>
+                              </table>
+                        </div>
+                  </div>
             </div>
 
-            <!-- Khu vực hiển thị Grid Card -->
-            <div id="gridContainer" class="row g-3"></div>
+            <!-- KHU VỰC 2: TRANG QUẢN TRỊ ADMIN TRỰC QUAN -->
+            <div id="adminPanelSection" class="d-none">
+                  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+                        <div>
+                              <h4 class="fw-bold mb-0">Trung tâm Quản trị Trực quan</h4>
+                              <small class="text-muted">Bấm vào từng dòng phòng để xem toàn bộ lịch sử log từ trước đến
+                                    giờ</small>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                              <button type="button"
+                                    class="btn btn-outline-primary btn-sm rounded-3 d-inline-flex align-items-center gap-1"
+                                    onclick="openImportModal()">
+                                    <span class="material-symbols-rounded fs-6">upload_file</span>
+                                    <span>Nhập hàng loạt</span>
+                              </button>
+                              <button type="button"
+                                    class="btn btn-primary btn-sm rounded-3 d-inline-flex align-items-center gap-1"
+                                    onclick="loadRooms(true); loadAdminAccounts(true);">
+                                    <span class="material-symbols-rounded fs-6" id="refreshIcon">sync</span>
+                                    <span>Làm mới dữ liệu</span>
+                              </button>
+                        </div>
+                  </div>
 
-            <!-- Khu vực hiển thị List -->
-            <div id="listContainer" class="card border-0 shadow-sm rounded-4 d-none">
-                  <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                              <thead class="table-light">
-                                    <tr>
-                                          <th>Phòng</th>
-                                          <th>Hạng phòng</th>
-                                          <th>Trạng thái</th>
-                                          <th>Ghi chú</th>
-                                          <th>Cập nhật</th>
-                                          <th class="text-end">Thao tác</th>
-                                    </tr>
-                              </thead>
-                              <tbody id="listTableBody"></tbody>
-                        </table>
+                  <div id="adminActionAlert" class="alert alert-info py-2 px-3 small rounded-3 d-none mb-3"
+                        role="alert">
+                  </div>
+
+                  <!-- Thẻ thống kê trực quan theo trạng thái -->
+                  <div class="row g-2 mb-3" id="adminStatsRow"></div>
+
+                  <!-- Quản lý danh sách phòng -->
+                  <div class="card border-0 shadow-sm rounded-4 mb-4">
+                        <div class="card-header bg-white border-bottom py-3 px-3 px-lg-4">
+                              <div class="fw-bold mb-2">Quản lý danh sách phòng</div>
+                              <form class="row g-2 align-items-end" onsubmit="saveAdminRoom(event)">
+                                    <div class="col-6 col-md-2">
+                                          <label class="form-label small fw-semibold mb-1">Mã phòng (id)</label>
+                                          <input type="text" class="form-control form-control-sm rounded-3"
+                                                id="adminRoomId" placeholder="VD: R109" required />
+                                    </div>
+                                    <div class="col-6 col-md-2">
+                                          <label class="form-label small fw-semibold mb-1">Số phòng</label>
+                                          <input type="text" class="form-control form-control-sm rounded-3"
+                                                id="adminRoomNumber" placeholder="VD: 109" required />
+                                    </div>
+                                    <div class="col-6 col-md-1">
+                                          <label class="form-label small fw-semibold mb-1">Tầng</label>
+                                          <input type="text" class="form-control form-control-sm rounded-3"
+                                                id="adminRoomFloor" placeholder="1" required />
+                                    </div>
+                                    <div class="col-6 col-md-2">
+                                          <label class="form-label small fw-semibold mb-1">Hạng phòng</label>
+                                          <select class="form-select form-select-sm rounded-3" id="adminRoomType">
+                                                <option value="Double">Double</option>
+                                                <option value="Triple">Triple</option>
+                                                <option value="Family">Family</option>
+                                          </select>
+                                    </div>
+                                    <div class="col-6 col-md-2">
+                                          <label class="form-label small fw-semibold mb-1">Trạng thái</label>
+                                          <select class="form-select form-select-sm rounded-3" id="adminRoomStatus">
+                                                <option value="VC">VC · Trống - Sạch</option>
+                                                <option value="VCI">VCI · Đã dọn - chờ kiểm tra</option>
+                                                <option value="VD">VD · Trống - Bẩn</option>
+                                                <option value="CI">CI · Đang dọn dẹp</option>
+                                                <option value="HOLD">HOLD · Giữ phòng</option>
+                                                <option value="OC">OC · Có khách - Sạch</option>
+                                                <option value="OD">OD · Có khách - Bẩn</option>
+                                                <option value="DND">DND · Không làm phiền</option>
+                                                <option value="OOO">OOO · Bảo trì / Hỏng</option>
+                                          </select>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                          <label class="form-label small fw-semibold mb-1">Ghi chú</label>
+                                          <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control rounded-start-3"
+                                                      id="adminRoomNote" placeholder="Ghi chú phòng..." />
+                                                <button type="submit"
+                                                      class="btn btn-primary rounded-end-3 d-inline-flex align-items-center gap-1">
+                                                      <span class="material-symbols-rounded fs-6">save</span>
+                                                      <span>Lưu phòng</span>
+                                                </button>
+                                          </div>
+                                    </div>
+                              </form>
+                        </div>
+                        <div class="table-responsive">
+                              <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                          <tr>
+                                                <th>Mã / Số phòng</th>
+                                                <th>Tầng</th>
+                                                <th>Hạng</th>
+                                                <th>Trạng thái</th>
+                                                <th>Ghi chú</th>
+                                                <th>Cập nhật lúc</th>
+                                                <th class="text-end">Thao tác</th>
+                                          </tr>
+                                    </thead>
+                                    <tbody id="adminRoomsTableBody"></tbody>
+                              </table>
+                        </div>
+                  </div>
+
+                  <!-- Quản lý tài khoản nhân sự (tab accounts) -->
+                  <div class="card border-0 shadow-sm rounded-4">
+                        <div class="card-header bg-white border-bottom py-3 px-3 px-lg-4">
+                              <div class="fw-bold mb-2">Quản lý tài khoản nhân sự (tab <code>accounts</code>)</div>
+                              <form class="row g-2 align-items-end" onsubmit="saveAdminAccount(event)">
+                                    <div class="col-6 col-md-2">
+                                          <label class="form-label small fw-semibold mb-1">Tài khoản (id)</label>
+                                          <input type="text" class="form-control form-control-sm rounded-3"
+                                                id="adminAccId" placeholder="VD: fo6, hk6" required />
+                                    </div>
+                                    <div class="col-6 col-md-2">
+                                          <label class="form-label small fw-semibold mb-1">Mật khẩu (pwd)</label>
+                                          <input type="text" class="form-control form-control-sm rounded-3"
+                                                id="adminAccPwd" placeholder="Nhập mật khẩu" required />
+                                    </div>
+                                    <div class="col-6 col-md-4">
+                                          <label class="form-label small fw-semibold mb-1">Họ và tên (Name)</label>
+                                          <input type="text" class="form-control form-control-sm rounded-3"
+                                                id="adminAccName" placeholder="VD: Trần Văn A" required />
+                                    </div>
+                                    <div class="col-6 col-md-4">
+                                          <label class="form-label small fw-semibold mb-1">Chức vụ (regency)</label>
+                                          <div class="input-group input-group-sm">
+                                                <select class="form-select rounded-start-3" id="adminAccRegency">
+                                                      <option value="Reception">Reception</option>
+                                                      <option value="Housekeeping">Housekeeping</option>
+                                                      <option value="Admin">Admin</option>
+                                                </select>
+                                                <button type="submit"
+                                                      class="btn btn-success rounded-end-3 d-inline-flex align-items-center gap-1">
+                                                      <span class="material-symbols-rounded fs-6">person_add</span>
+                                                      <span>Lưu tài khoản</span>
+                                                </button>
+                                          </div>
+                                    </div>
+                              </form>
+                        </div>
+                        <div class="table-responsive">
+                              <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                          <tr>
+                                                <th>Tài khoản (id)</th>
+                                                <th>Mật khẩu (pwd)</th>
+                                                <th>Họ và tên (Name)</th>
+                                                <th>Chức vụ (regency)</th>
+                                                <th class="text-end">Thao tác</th>
+                                          </tr>
+                                    </thead>
+                                    <tbody id="adminAccountsTableBody"></tbody>
+                              </table>
+                        </div>
                   </div>
             </div>
       </main>
@@ -327,19 +524,40 @@
                         <form onsubmit="submitRoomUpdate(event)">
                               <div class="modal-body">
                                     <input type="hidden" id="editRoomId" />
+
+                                    <div id="editModalError"
+                                          class="alert alert-danger py-2 px-3 small rounded-3 d-none mb-3" role="alert">
+                                    </div>
+
+                                    <div id="editModalWarning"
+                                          class="alert alert-warning py-2 px-3 small rounded-3 d-none mb-3"
+                                          role="alert"></div>
+
                                     <div class="mb-3">
                                           <label class="form-label small fw-semibold">Trạng thái mới</label>
-                                          <select class="form-select rounded-3" id="editStatusSelect" required></select>
+                                          <select class="form-select rounded-3" id="editStatusSelect"
+                                                onchange="handleModalStatusChange()" required></select>
                                     </div>
+
                                     <div class="mb-3">
                                           <label class="form-label small fw-semibold">Người cập nhật</label>
                                           <input type="text" class="form-control rounded-3 bg-light" id="editUpdatedBy"
                                                 readonly required />
                                     </div>
+
                                     <div class="mb-0">
-                                          <label class="form-label small fw-semibold">Ghi chú</label>
+                                          <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <label class="form-label small fw-semibold mb-0" id="editNoteLabel">Ghi
+                                                      chú</label>
+                                                <button type="button"
+                                                      class="btn btn-link btn-sm p-0 text-decoration-none small"
+                                                      onclick="applyDefaultNoteForSelectedStatus()">
+                                                      Điền ghi chú mặc định
+                                                </button>
+                                          </div>
                                           <textarea class="form-control rounded-3" id="editNoteInput" rows="2"
                                                 placeholder="VD: Khách check-in 14h, thêm gối, báo hỏng vòi sen..."></textarea>
+                                          <div id="quickNoteChips" class="d-flex flex-wrap gap-1 mt-2"></div>
                                     </div>
                               </div>
                               <div class="modal-footer border-0 pt-0">
@@ -349,6 +567,94 @@
                                           trạng thái</button>
                               </div>
                         </form>
+                  </div>
+            </div>
+      </div>
+
+      <!-- Modal xem toàn bộ log lịch sử phòng từ trước đến giờ -->
+      <div class="modal fade" id="roomLogModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                  <div class="modal-content rounded-4 border-0 shadow">
+                        <div class="modal-header border-bottom">
+                              <div>
+                                    <h5 class="modal-title fw-bold mb-0" id="roomLogModalTitle">Nhật ký phòng</h5>
+                                    <small class="text-muted" id="roomLogModalSubtitle">Toàn bộ lịch sử cập nhật từ
+                                          trước đến giờ</small>
+                              </div>
+                              <div class="d-flex align-items-center gap-2">
+                                    <button type="button"
+                                          class="btn btn-outline-primary btn-sm rounded-3 d-inline-flex align-items-center gap-1"
+                                          onclick="refreshLogsForActiveRoom()">
+                                          <span class="material-symbols-rounded fs-6">sync</span>
+                                          <span>Tải lại từ Sheet</span>
+                                    </button>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                          aria-label="Đóng"></button>
+                              </div>
+                        </div>
+
+                        <div class="modal-body">
+                              <div class="row g-2 mb-3">
+                                    <div class="col-12 col-sm-4">
+                                          <label class="form-label small fw-semibold mb-1">Lọc theo trạng thái</label>
+                                          <select class="form-select form-select-sm rounded-3" id="logStatusFilter"
+                                                onchange="renderRoomLogs()">
+                                                <option value="ALL">Mọi trạng thái</option>
+                                                <option value="VC">VC · Trống - Sạch</option>
+                                                <option value="VCI">VCI · Đã dọn - chờ kiểm tra</option>
+                                                <option value="VD">VD · Trống - Bẩn</option>
+                                                <option value="CI">CI · Đang dọn dẹp</option>
+                                                <option value="HOLD">HOLD · Giữ phòng</option>
+                                                <option value="OC">OC · Có khách - Sạch</option>
+                                                <option value="OD">OD · Có khách - Bẩn</option>
+                                                <option value="DND">DND · Không làm phiền</option>
+                                                <option value="OOO">OOO · Bảo trì / Hỏng</option>
+                                          </select>
+                                    </div>
+
+                                    <div class="col-12 col-sm-4">
+                                          <label class="form-label small fw-semibold mb-1">Lọc theo người cập
+                                                nhật</label>
+                                          <select class="form-select form-select-sm rounded-3" id="logUpdaterFilter"
+                                                onchange="renderRoomLogs()">
+                                                <option value="ALL">Tất cả người cập nhật</option>
+                                          </select>
+                                    </div>
+
+                                    <div class="col-12 col-sm-4">
+                                          <label class="form-label small fw-semibold mb-1">Tìm ghi chú / thời
+                                                gian</label>
+                                          <input type="text" class="form-control form-control-sm rounded-3"
+                                                id="logSearchInput" placeholder="VD: check-in, 12:00..."
+                                                oninput="renderRoomLogs()" />
+                                    </div>
+                              </div>
+
+                              <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <small class="text-muted" id="roomLogCountText">0 bản ghi log</small>
+                                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none"
+                                          onclick="resetRoomLogFilters()">Xóa bộ lọc</button>
+                              </div>
+
+                              <div class="table-responsive border rounded-3">
+                                    <table class="table table-sm table-hover align-middle mb-0">
+                                          <thead class="table-light">
+                                                <tr>
+                                                      <th>Thời gian</th>
+                                                      <th>Chuyển trạng thái</th>
+                                                      <th>Ghi chú</th>
+                                                      <th>Người cập nhật</th>
+                                                </tr>
+                                          </thead>
+                                          <tbody id="roomLogTableBody"></tbody>
+                                    </table>
+                              </div>
+                        </div>
+
+                        <div class="modal-footer border-top">
+                              <button type="button" class="btn btn-light rounded-3"
+                                    data-bs-dismiss="modal">Đóng</button>
+                        </div>
                   </div>
             </div>
       </div>
